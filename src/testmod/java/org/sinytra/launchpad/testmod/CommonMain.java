@@ -26,6 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
@@ -56,7 +57,7 @@ public class CommonMain implements ModInitializer {
 
     public static final ResourceKey<Registry<Vegetable>> VEGETABLES = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(MODID, "vegetable"));
     public static final ResourceKey<Vegetable> TOMATO = ResourceKey.create(VEGETABLES, Identifier.fromNamespaceAndPath(MODID, "tomato"));
-    
+
     public static final ResourceKey<ArgumentTypeInfo<?, ?>> EXAMPLE_ARGUMENT_TYPE = ResourceKey.create(Registries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath(MODID, "example"));
 
     public static boolean isInitialized() {
@@ -84,6 +85,10 @@ public class CommonMain implements ModInitializer {
         FabricDefaultAttributeRegistry.MODIFY.register(context -> {
             context.modify(ModEntityTypes.MINI_GOLEM, (type, builder) -> {
                 builder.add(Attributes.TEMPT_RANGE, 2.0);
+            });
+            context.modify(EntityTypes.ZOMBIE, (type, builder) -> {
+                // The native fixture adds flying speed before this Fabric entrypoint runs.
+                builder.add(Attributes.TEMPT_RANGE, builder.hasAttribute(Attributes.FLYING_SPEED) ? 4.0 : 2.0);
             });
         });
 

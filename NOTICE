@@ -1,0 +1,7 @@
+Launchpad, Copyright (c) 2026 Sinytra
+Modified for NeoForge 26.3 by BlueFunny and OpenAI Codex on 2026-12-29.
+The modified version retains the GPL-3.0-only license with the Classpath exception 2.0 (see LICENSE).
+Source: https://github.com/BlueFunny19/Launchpad/tree/neoforge/26.3
+
+The full distribution includes FabricMC Class Tweaker, relocated under org.sinytra.launchpad.reloc.
+Class Tweaker is distributed under the Apache License 2.0 (META-INF/licenses/Apache-2.0.txt).

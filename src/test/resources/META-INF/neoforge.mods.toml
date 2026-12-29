@@ -1,0 +1,10 @@
+modLoader = "javafml"
+license = "GPL-3.0-only WITH Classpath-exception-2.0"
+
+[[mods]]
+modId = "launchpad_test"
+version = "1"
+displayName = "Launchpad JUnit Tests"
+
+[[mixins]]
+config = "launchpad-junit.mixins.json"

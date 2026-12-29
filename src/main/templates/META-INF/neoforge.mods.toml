@@ -1,6 +1,6 @@
 license="${mod_license}"
 
-issueTrackerURL="https://github.com/Sinytra/Launchpad/issues"
+issueTrackerURL="https://github.com/BlueFunny19/Launchpad/issues"
 
 [[mods]]
 
@@ -10,7 +10,7 @@ version="${mod_version}"
 
 displayName="${mod_name}"
 
-displayURL="https://github.com/Sinytra/Launchpad"
+displayURL="https://github.com/BlueFunny19/Launchpad"
 
 logoFile="logo.png"
 

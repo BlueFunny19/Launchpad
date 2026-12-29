@@ -11,7 +11,10 @@ import net.fabricmc.classtweaker.api.InjectedInterface;
 import net.fabricmc.classtweaker.utils.EntryTriple;
 import net.neoforged.neoforgespi.transformation.ClassProcessor;
 import net.neoforged.neoforgespi.transformation.ClassProcessorIds;
+import net.neoforged.neoforgespi.transformation.ClassProcessorProvider;
 import net.neoforged.neoforgespi.transformation.ProcessorName;
+import net.neoforged.neoforgespi.transformation.SimpleClassProcessor;
+import net.neoforged.neoforgespi.transformation.SimpleTransformationContext;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
@@ -21,14 +24,34 @@ import org.sinytra.launchpad.api.Constants;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ClassTweakerProcessor implements ClassProcessor {
+    // ReplaceFieldWithGetterAccess checks that these fields are still private after Mixin.
+    private static final Map<String, Set<String>> REDIRECTED_FIELDS = Map.of(
+        "net/minecraft/world/level/biome/Biome", Set.of("climateSettings", "specialEffects", "attributes"),
+        "net/minecraft/world/level/levelgen/structure/Structure", Set.of("settings"),
+        "net/minecraft/world/level/block/FlowerPotBlock", Set.of("potted"),
+        "net/minecraft/world/entity/Entity", Set.of("type"),
+        "net/minecraft/world/level/block/entity/BlockEntity", Set.of("type")
+    );
+
     private final ClassTweaker classTweaker;
     private final Collection<Type> targets;
 
-    public ClassTweakerProcessor(ClassTweaker classTweaker) {
+    public static void register(ClassTweaker tweaker, ClassProcessorProvider.Collector collector) {
+        collector.add(new ClassTweakerProcessor(tweaker));
+        for (String owner : REDIRECTED_FIELDS.keySet()) {
+            if (tweaker.getTargets().contains(owner)) {
+                collector.add(new RedirectedFieldAccess(owner, tweaker.getAccessWidener(owner)));
+            }
+        }
+    }
+
+    private ClassTweakerProcessor(ClassTweaker classTweaker) {
         this.classTweaker = classTweaker;
 
         this.targets = classTweaker.getTargets().stream()
@@ -61,6 +84,48 @@ public class ClassTweakerProcessor implements ClassProcessor {
         return ComputeFlags.SIMPLE_REWRITE;
     }
 
+    private static void applyFields(ClassNode node, AccessWidener widener, int access, boolean redirected) {
+        Set<String> deferred = REDIRECTED_FIELDS.getOrDefault(node.name, Set.of());
+        for (FieldNode field : node.fields) {
+            if (deferred.contains(field.name) == redirected) {
+                EntryTriple key = new EntryTriple(node.name, field.name, field.desc);
+                field.access = widener.getFieldAccess(key).apply(field.access, field.name, access);
+            }
+        }
+    }
+
+    private static final class RedirectedFieldAccess extends SimpleClassProcessor {
+        private final Target target;
+        private final AccessWidener widener;
+        private final String suffix;
+
+        private RedirectedFieldAccess(String owner, AccessWidener widener) {
+            this.target = new Target(owner.replace('/', '.'));
+            this.widener = widener;
+            this.suffix = "field_to_getter." + this.target.className().toLowerCase(Locale.ROOT);
+        }
+
+        @Override
+        public ProcessorName name() {
+            return new ProcessorName(LaunchpadImpl.NAMESPACE, this.suffix);
+        }
+
+        @Override
+        public Set<Target> targets() {
+            return Set.of(this.target);
+        }
+
+        @Override
+        public Set<ProcessorName> runsAfter() {
+            return Set.of(ClassProcessorIds.COMPUTING_FRAMES, ClassProcessorIds.MIXIN, new ProcessorName("neoforge.coremods", this.suffix));
+        }
+
+        @Override
+        public void transform(ClassNode input, SimpleTransformationContext context) {
+            applyFields(input, this.widener, input.access, true);
+        }
+    }
+
     private void applyAW(ClassNode node) {
         AccessWidener widener = this.classTweaker.getAccessWidener(node.name);
         int access = node.access;
@@ -75,10 +140,7 @@ public class ClassTweakerProcessor implements ClassProcessor {
             inner.access = this.classTweaker.getAccessWidener(inner.name).getClassAccess().apply(inner.access, inner.name, access);
         }
 
-        for (FieldNode field : node.fields) {
-            EntryTriple key = new EntryTriple(node.name, field.name, field.desc);
-            field.access = widener.getFieldAccess(key).apply(field.access, field.name, access);
-        }
+        applyFields(node, widener, access, false);
 
         String canonicalDesc = getCanonicalDesc(node);
         for (MethodNode method : node.methods) {

@@ -1,6 +1,4 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import me.modmuss50.mpp.ReleaseType
-import me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment
 import org.slf4j.event.Level
 
 plugins {
@@ -8,9 +6,8 @@ plugins {
     `maven-publish`
     alias(libs.plugins.moddev)
     alias(libs.plugins.shadow) apply false
-    alias(libs.plugins.gradleutils)
     alias(libs.plugins.licenser)
-    alias(libs.plugins.publishing)
+    alias(libs.plugins.spotless)
     idea
 }
 
@@ -19,23 +16,12 @@ val mod_id = project.property("mod_id") as String
 val mod_name = project.property("mod_name") as String
 val mod_license = project.property("mod_license") as String
 val mod_license_spdx = project.property("mod_license_spdx") as String
-val neo_version = project.property("neo_version") as String
+val neo_version = libs.versions.neoforge.get()
 val minecraft_version = project.property("minecraft_version") as String
 val launchpad_version = project.property("launchpad_version") as String
 
-val compatible_versions = project.property("compatible_versions") as String
-val curseforge_id = project.property("curseforge_id") as String
-val modrinth_id = project.property("modrinth_id") as String
-
-val PUBLISH_RELEASE_TYPE = providers.environmentVariable("PUBLISH_RELEASE_TYPE")
-
 group = mod_group_id
 version = "$launchpad_version+$minecraft_version"
-// Append git commit hash for dev versions
-if (!PUBLISH_RELEASE_TYPE.isPresent) {
-    version = "$version+dev-${gradleutils.gitInfo["hash"]}"
-}
-println("Version: $version")
 
 base {
     archivesName = mod_id
@@ -89,10 +75,10 @@ neoForge {
         }
     }
 
-
     unitTest {
         enable()
-        testedMod = mods.named(mod_id)
+        // Keep JUnit classes in the game layer, separate from Launchpad's early services.
+        testedMod = mods.named("${mod_id}_test")
     }
 }
 
@@ -101,21 +87,30 @@ license {
     skipExistingHeaders = true
 }
 
-val localRuntime = configurations.create("localRuntime")
-configurations {
-    runtimeClasspath.get().extendsFrom(localRuntime)
+spotless {
+    java {
+        target("src/**/*.java")
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = "Sinytra"
         url = uri("https://maven.sinytra.org")
+        content { includeGroupAndSubgroups("org.sinytra") }
     }
     maven {
         name = "FabricMC"
         url = uri("https://maven.fabricmc.net")
+        content { includeGroupAndSubgroups("net.fabricmc") }
     }
-    mavenLocal()
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter { includeGroupAndSubgroups("org.sinytra.forgified-fabric-api") }
+    }
 }
 
 dependencies {
@@ -129,13 +124,17 @@ dependencies {
     "gameLibraryImplementation"(sourceSets.main.get().output)
 
     "testmodImplementation"(libs.forgified.fabric.loader)
-    "testmodImplementation"(libs.forgified.fabric.api)
+    "testmodImplementation"(libs.forgified.fabric.api) {
+        exclude(group = "org.sinytra", module = "forgified-fabric-loader")
+    }
 
     testImplementation(libs.junit.jupiter)
-    testImplementation(libs.junit.platform.launcher)
     testImplementation(libs.testframework)
     testImplementation(testmod.output)
-    testRuntimeOnly(libs.forgified.fabric.api)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testRuntimeOnly(libs.forgified.fabric.api) {
+        exclude(group = "org.sinytra", module = "forgified-fabric-loader")
+    }
 }
 
 listOf(sourceSets.main.get(), gameLibrary, testmod).forEach { sourceSet ->
@@ -147,6 +146,7 @@ listOf(sourceSets.main.get(), gameLibrary, testmod).forEach { sourceSet ->
             "mod_license" to mod_license,
             "mod_license_spdx" to mod_license_spdx,
             "mod_version" to project.version,
+            "minecraft_version" to minecraft_version,
             "neo_version" to neo_version,
         )
         inputs.properties(replaceProperties)
@@ -165,7 +165,7 @@ val depsJar = tasks.register("depsJar", ShadowJar::class) {
 
 val gameLibraryJar = tasks.register("gameLibraryJar", Jar::class) {
     from(gameLibrary.output)
-    from("LICENSE")
+    from("LICENSE", "NOTICE")
 
     manifest.attributes("Implementation-Version" to project.version)
 
@@ -206,18 +206,14 @@ val fullJar = tasks.register("fullJar", ShadowJar::class) {
     relocate("net.fabricmc.classtweaker", "org.sinytra.launchpad.reloc.net.fabricmc.classtweaker")
     manifest.attributes(tasks.jar.get().manifest.attributes)
     archiveClassifier.set("full")
-
-    doLast {
-        val githubOutput = System.getenv("GITHUB_OUTPUT")
-        if (githubOutput != null) {
-            File(githubOutput).appendText("PRIMARY_ARTIFACT=${archiveFile.get().asFile.absolutePath}")
-        }
-    }
 }
 
 tasks {
     jar {
-        from("LICENSE")
+        from("LICENSE", "NOTICE")
+    }
+    named<Jar>("sourcesJar") {
+        from("LICENSE", "NOTICE")
     }
 
     withType<JavaCompile>().configureEach {
@@ -234,6 +230,8 @@ tasks {
 
     test {
         useJUnitPlatform()
+        // Mixin owns this package; Gradle must not try to load its classes as tests.
+        exclude("org/sinytra/launchpad/test/mixin/**")
     }
 }
 
@@ -250,51 +248,6 @@ publishing {
         register<MavenPublication>("mavenJava") {
             from(components["java"])
         }
-    }
-
-    repositories {
-        val env = System.getenv()
-        if (env["MAVEN_URL"] != null) {
-            repositories.maven {
-                url = uri(env["MAVEN_URL"] as String)
-                if (env["MAVEN_USERNAME"] != null) {
-                    credentials {
-                        username = env["MAVEN_USERNAME"]
-                        password = env["MAVEN_PASSWORD"]
-                    }
-                }
-            }
-        }
-    }
-}
-
-publishMods {
-    file = fullJar.flatMap { it.archiveFile }
-    changelog = providers.environmentVariable("CHANGELOG").orElse("# ${project.version}")
-    type = PUBLISH_RELEASE_TYPE.orElse("alpha").map(ReleaseType::of)
-    modLoaders = listOf("neoforge")
-    dryRun = !providers.environmentVariable("CI").isPresent
-    displayName = "[$minecraft_version] Launchpad ${project.version}"
-
-    val compatibleVersions = compatible_versions.split(",")
-
-    github {
-        accessToken = providers.environmentVariable("GITHUB_TOKEN")
-        repository = providers.environmentVariable("GITHUB_REPOSITORY").orElse("")
-        commitish = providers.environmentVariable("GITHUB_SHA").orElse("")
-    }
-    curseforge {
-        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-        projectId = curseforge_id
-        minecraftVersions = compatibleVersions
-        client = true
-        server = true
-    }
-    modrinth {
-        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
-        projectId = modrinth_id
-        minecraftVersions = compatibleVersions
-        environment = ModrinthEnvironment.CLIENT_OR_SERVER
     }
 }
 

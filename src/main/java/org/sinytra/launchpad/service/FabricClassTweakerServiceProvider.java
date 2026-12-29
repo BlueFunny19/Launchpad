@@ -67,7 +67,7 @@ public class FabricClassTweakerServiceProvider implements ClassProcessorProvider
         }
 
         if (!tweaker.getTargets().isEmpty()) {
-            collector.add(new ClassTweakerProcessor(tweaker));
+            ClassTweakerProcessor.register(tweaker, collector);
         }
     }
 }

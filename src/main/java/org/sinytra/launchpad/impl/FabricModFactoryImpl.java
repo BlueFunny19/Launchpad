@@ -9,7 +9,9 @@ import com.electronwill.nightconfig.core.UnmodifiableCommentedConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
+import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.impl.metadata.LoaderModMetadata;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.jarcontents.JarContents;
 import net.neoforged.fml.loading.FMLLoader;
@@ -23,34 +25,58 @@ import org.slf4j.Logger;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.jar.Attributes;
 
 public final class FabricModFactoryImpl {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static DataResult<IModFile> createModFile(JarContents contents, ModFileDiscoveryAttributes discoveryAttributes, @Nullable IModFile.Type type) {
+    public static DataResult<IModFile> createModFile(
+        JarContents contents, ModFileDiscoveryAttributes discoveryAttributes, @Nullable IModFile.Type type
+    ) {
         FabricModMetadata metadata = readModMetadata(contents);
         if (metadata == null) {
             return DataResult.error(() -> "Could not parse mod metadata");
         }
 
-        if (!metadata.getMetadata().loadsInEnvironment(FabricLoader.getInstance().getEnvironmentType())) {
-            LOGGER.debug("Not loading mod {} ({}) in current environment", metadata.getMetadata().getId(), contents.getPrimaryPath());
+        LoaderModMetadata fabricMetadata = metadata.getMetadata();
+        if (!fabricMetadata.loadsInEnvironment(FabricLoader.getInstance().getEnvironmentType())) {
+            LOGGER.debug("Not loading mod {} ({}) in current environment", fabricMetadata.getId(),
+                contents.getPrimaryPath());
             return DataResult.error(() -> "Mod can not be loaded in the current environment");
         }
 
-        Attributes manifest = contents.getManifest().getMainAttributes();
-        if (isLibraryType(type) || metadata.isGenerated(manifest)) {
-            IModFile modFile = IModFile.create(contents, JarModsDotTomlModFileReader::manifestParser, type, discoveryAttributes);
-            return modFile != null ? DataResult.success(modFile) : DataResult.error(() -> "FML could not parse library ModFile");
+        if (type == null) {
+            var manifest = contents.getManifest().getMainAttributes();
+            String declared = manifest.getValue("FMLModType");
+            if (declared != null) {
+                type = IModFile.Type.valueOf(declared);
+            } else if (metadata.isGenerated(manifest) && !hasModBehavior(fabricMetadata)) {
+                // Manifest-only libraries cannot supply Fabric behavior to the loader.
+                type = IModFile.Type.LIBRARY;
+            }
+        }
+        if (isLibraryType(type)) {
+            IModFile modFile = IModFile.create(
+                contents, JarModsDotTomlModFileReader::manifestParser, type, discoveryAttributes);
+            return modFile != null ? DataResult.success(modFile)
+                : DataResult.error(() -> "FML could not parse library ModFile");
         }
 
         ModJarMetadata mjm = new ModJarMetadata();
         Dist dist = FMLLoader.getCurrent().getDist();
-        IModFile modFile = IModFile.create(contents, mjm, metadata.createNeoMetadataFactory(dist), IModFile.Type.MOD, discoveryAttributes);
+        IModFile modFile = IModFile.create(
+            contents, mjm, metadata.createNeoMetadataFactory(dist), IModFile.Type.MOD, discoveryAttributes);
         mjm.setModFile(modFile);
 
         return modFile != null ? DataResult.success(modFile) : DataResult.error(() -> "FML could not parse ModFile");
+    }
+
+    private static boolean hasModBehavior(LoaderModMetadata metadata) {
+        return !metadata.getEntrypointKeys().isEmpty()
+            || !metadata.getLanguageAdapterDefinitions().isEmpty()
+            || metadata.getClassTweaker() != null
+            || !metadata.getMixinConfigs(EnvType.CLIENT).isEmpty()
+            || !metadata.getMixinConfigs(EnvType.SERVER).isEmpty()
+            || !metadata.getJars().isEmpty();
     }
 
     private static boolean isLibraryType(@Nullable IModFile.Type type) {

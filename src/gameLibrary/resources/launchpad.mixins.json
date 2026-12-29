@@ -7,7 +7,7 @@
     "launch.DatagenModLoaderMixin",
     "registries.BlockCallbacksMixin",
     "registries.ByteBufCodecsMixin",
-    "registries.ItemTooltipHandlerMixin",
+    "registries.GameDataTooltipMixin",
     "registries.RegistryManagerMixin"
   ],
   "client": [

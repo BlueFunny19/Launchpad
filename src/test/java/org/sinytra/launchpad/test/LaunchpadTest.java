@@ -18,6 +18,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.neoforge.network.connection.ConnectionType;
+import net.neoforged.neoforge.registries.GameData;
 import net.neoforged.testframework.junit.EphemeralTestServerProvider;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -91,6 +93,16 @@ public class LaunchpadTest {
     }
 
     @Test
+    void testNativeAndFabricAttributeModificationsCoexist(MinecraftServer server) {
+        assertEquals(1, NativeTestMod.attributeModificationCalls());
+
+        AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityTypes.ZOMBIE);
+        assertEquals(0.6, supplier.getBaseValue(Attributes.FLYING_SPEED), "Expected native addition");
+        assertEquals(4.0, supplier.getBaseValue(Attributes.TEMPT_RANGE), "Expected Fabric addition seeded with native attributes");
+        assertEquals(2.0, supplier.getBaseValue(Attributes.ARMOR), "Expected vanilla attribute");
+    }
+
+    @Test
     void testByteBufCodecNonSyncedRegistry(MinecraftServer server) {
         StreamCodec<RegistryFriendlyByteBuf, Fruit> codec = ByteBufCodecs.registry(CommonMain.FRUITS_KEY);
 
@@ -116,8 +128,11 @@ public class LaunchpadTest {
         stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
 
         List<Component> components = stack.getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL);
-        assertEquals("This Item is Happy", components.get(components.size() - 2).getString());
-        assertEquals("Unbreakable", components.getLast().getString());
+        assertEquals(1, NativeTestMod.tooltipRegistrationCalls());
+        assertEquals(
+            List.of("This Item is Happy", "Unbreakable", "Native one-shot tooltip"),
+            components.subList(components.size() - 3, components.size()).stream().map(Component::getString).toList()
+        );
     }
 
     @Test
@@ -125,8 +140,24 @@ public class LaunchpadTest {
         Registry<Vegetable> registry = server.registryAccess().lookup(CommonMain.VEGETABLES).orElse(null);
         assertNotNull(registry, "Expected dynamic registry to exist");
 
-        Holder<Vegetable> entry = registry.get(CommonMain.TOMATO).orElse(null);
-        assertNotNull(entry, "Expected dynamic registry item to exixt");
+        Holder<Vegetable> entry = registry.get(CommonMain.TOMATO).orElseThrow();
+        assertEquals(new Vegetable("Tomato"), entry.value());
+    }
+
+    @Test
+    void testBlockStateIdsAfterRegistryBake(MinecraftServer server) {
+        var stateIds = GameData.getBlockStateIDMap();
+        int nextId = 0;
+        for (var block : BuiltInRegistries.BLOCK) {
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                int actualId = stateIds.getId(state);
+                if (actualId != nextId) {
+                    fail("Expected block state " + state + " to have ID " + nextId + ", got " + actualId);
+                }
+                nextId++;
+            }
+        }
+        assertEquals(nextId, stateIds.size(), "Expected one ID per block state");
     }
 
     @Test

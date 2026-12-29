@@ -1,6 +1,6 @@
 license="${mod_license}"
 
-issueTrackerURL="https://github.com/Sinytra/Launchpad/issues"
+issueTrackerURL="https://github.com/BlueFunny19/Launchpad/issues"
 
 [[mods]]
 
@@ -10,7 +10,7 @@ version="${mod_version}"
 
 displayName="${mod_name}"
 
-displayURL="https://github.com/Sinytra/Launchpad"
+displayURL="https://github.com/BlueFunny19/Launchpad"
 
 logoFile="logo.png"
 
@@ -28,6 +28,13 @@ config="launchpad.mixins.json"
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="[${neo_version},)"
+    versionRange="[${neo_version},26.4)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="[${minecraft_version}]"
     ordering="NONE"
     side="BOTH"
