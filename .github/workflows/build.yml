@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: BlueFunny19/ForgifiedFabricLoader
-          ref: 4bebefac25d98d2c225c503302b2c8009bcae504
+          ref: e75b15b4e0100c2f9da9ddffea83c319191d5e72
           path: ffloader
           fetch-depth: 0
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: BlueFunny19/ForgifiedFabricAPI
-          ref: dc0ac6270edcdeccdfda7ffc99a1416016592142
+          ref: 524f2d9dd7aeaf5e03300935b2aa1a799d313329
           path: ffapi
           fetch-depth: 0
           persist-credentials: false
