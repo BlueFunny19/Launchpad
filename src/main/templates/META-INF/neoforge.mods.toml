@@ -1,6 +1,6 @@
 license="${mod_license}"
 
-issueTrackerURL="https://github.com/BlueFunny19/Launchpad/issues"
+issueTrackerURL="https://github.com/XiaoNetwork-Astral/Launchpad/issues"
 
 [[mods]]
 
@@ -10,7 +10,7 @@ version="${mod_version}"
 
 displayName="${mod_name}"
 
-displayURL="https://github.com/BlueFunny19/Launchpad"
+displayURL="https://github.com/XiaoNetwork-Astral/Launchpad"
 
 logoFile="logo.png"
 

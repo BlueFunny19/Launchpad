@@ -24,8 +24,8 @@ jobs:
       - name: Checkout Forgified Fabric Loader
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          repository: BlueFunny19/ForgifiedFabricLoader
-          ref: 6a8a271c030536f41b8c4f5aa1cb6b01733c8e24
+          repository: XiaoNetwork-Astral/ForgifiedFabricLoader
+          ref: 20064d69569a28ec4262625914cf0b8a393c8816
           path: ffloader
           fetch-depth: 0
           persist-credentials: false
@@ -33,8 +33,8 @@ jobs:
       - name: Checkout Forgified Fabric API
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          repository: BlueFunny19/ForgifiedFabricAPI
-          ref: e2360a33c46d0894738b2672743cb114ac495925
+          repository: XiaoNetwork-Astral/ForgifiedFabricAPI
+          ref: 4db4d3ab4393c7c59e4393c8222733f5ea5fdc51
           path: ffapi
           fetch-depth: 0
           persist-credentials: false

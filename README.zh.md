@@ -12,13 +12,13 @@ Launchpad 让模组作者可以按照 Fabric 的惯例为 NeoForge 开发。本�
 ## 使用
 
 把 `launchpad-1.11.1+26.3-full.jar` 放进 NeoForge 实例的 `mods` 文件夹。如果模组需要 Fabric API，请使用配套的
-[Forgified Fabric API `0.163.0+26.3+5.0.0-bf.2`](https://github.com/BlueFunny19/ForgifiedFabricAPI/tree/neoforge/26.3)。
+[Forgified Fabric API `0.163.0+26.3+5.0.0-bf.2`](https://github.com/XiaoNetwork-Astral/ForgifiedFabricAPI/tree/neoforge/26.3)。
 不要把供编译使用的 Launchpad JAR 放进 `mods`，也不要另外安装 Fabric Loader：完整 JAR 已包含回移
-Fabric Loader 0.20.1 的 [Forgified Fabric Loader](https://github.com/BlueFunny19/ForgifiedFabricLoader/tree/neoforge/26.3)。
+Fabric Loader 0.20.1 的 [Forgified Fabric Loader](https://github.com/XiaoNetwork-Astral/ForgifiedFabricLoader/tree/neoforge/26.3)。
 
 Launchpad 只加载作者主动声明兼容的 Fabric 模组。它读取 `fabric.mod.json`、运行 Fabric 入口点，并支持
 Class Tweaker（包括 Access Widener）和内嵌 JAR 依赖。它不会重写模组代码或修复不兼容的 Mixin；如需通用
-Fabric 模组兼容性，请使用 [Connector](https://github.com/BlueFunny19/Connector)；如需直接控制 NeoForge 行为，请考虑原生移植。
+Fabric 模组兼容性，请使用 [Connector](https://github.com/XiaoNetwork-Astral/Connector)；如需直接控制 NeoForge 行为，请考虑原生移植。
 
 在 ModDevGradle 项目中使用配套的 Launchpad 本地构建。构建此项目时，传入与下方构建相同的、
 指向独立暂存仓库的 `-Dmaven.repo.local` 路径，不要混用不同构建的产物，即使版本号相同。
@@ -79,8 +79,8 @@ side = "BOTH"
 ## 构建与测试
 
 使用 JDK 25 和全新的独立 Maven 暂存目录。将
-[BlueFunny19/ForgifiedFabricLoader](https://github.com/BlueFunny19/ForgifiedFabricLoader) 和
-[BlueFunny19/ForgifiedFabricAPI](https://github.com/BlueFunny19/ForgifiedFabricAPI) 的 `neoforge/26.3` 分支
+[XiaoNetwork-Astral/ForgifiedFabricLoader](https://github.com/XiaoNetwork-Astral/ForgifiedFabricLoader) 和
+[XiaoNetwork-Astral/ForgifiedFabricAPI](https://github.com/XiaoNetwork-Astral/ForgifiedFabricAPI) 的 `neoforge/26.3` 分支
 检出到 Launchpad 的同级目录，分别命名为 `ForgifiedFabricLoader` 和 `ForgifiedFabricAPI`。在 Launchpad 目录下用 Bash 执行。
 在 Windows 上，请用 Git Bash，不要用 PowerShell 或命令提示符：
 

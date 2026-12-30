@@ -14,14 +14,14 @@ Maven repository.
 ## Use
 
 Install `launchpad-1.11.1+26.3-full.jar` in the NeoForge `mods` folder. Use
-[Forgified Fabric API `0.163.0+26.3+5.0.0-bf.2`](https://github.com/BlueFunny19/ForgifiedFabricAPI/tree/neoforge/26.3)
+[Forgified Fabric API `0.163.0+26.3+5.0.0-bf.2`](https://github.com/XiaoNetwork-Astral/ForgifiedFabricAPI/tree/neoforge/26.3)
 if your mods need it. Do not install the thin Launchpad JAR or add a separate Fabric Loader: the full JAR
-already contains [Forgified Fabric Loader](https://github.com/BlueFunny19/ForgifiedFabricLoader/tree/neoforge/26.3)
+already contains [Forgified Fabric Loader](https://github.com/XiaoNetwork-Astral/ForgifiedFabricLoader/tree/neoforge/26.3)
 with the Fabric Loader 0.20.1 backport.
 
 Launchpad only loads Fabric mods whose authors explicitly opt in. It reads `fabric.mod.json`, runs Fabric
 entrypoints, and supports Class Tweakers (including Access Wideners) and nested JAR dependencies. It does not
-rewrite mod code or fix incompatible Mixins; use [Connector](https://github.com/BlueFunny19/Connector) for general
+rewrite mod code or fix incompatible Mixins; use [Connector](https://github.com/XiaoNetwork-Astral/Connector) for general
 Fabric mod compatibility, or maintain a native NeoForge port when you need direct control.
 
 For a ModDevGradle project, use the matching local Launchpad build. Pass the same isolated `-Dmaven.repo.local`
@@ -85,8 +85,8 @@ Mixins, and entrypoints on both loaders if you distribute it for both.
 ## Build and test
 
 Use JDK 25 and a fresh, dedicated Maven staging directory. Check out the `neoforge/26.3` branches of
-[BlueFunny19/ForgifiedFabricLoader](https://github.com/BlueFunny19/ForgifiedFabricLoader) and
-[BlueFunny19/ForgifiedFabricAPI](https://github.com/BlueFunny19/ForgifiedFabricAPI) next to Launchpad as
+[XiaoNetwork-Astral/ForgifiedFabricLoader](https://github.com/XiaoNetwork-Astral/ForgifiedFabricLoader) and
+[XiaoNetwork-Astral/ForgifiedFabricAPI](https://github.com/XiaoNetwork-Astral/ForgifiedFabricAPI) next to Launchpad as
 `ForgifiedFabricLoader` and `ForgifiedFabricAPI`, respectively. From Launchpad, run the following in Bash
 (Git Bash on Windows, not PowerShell or Command Prompt):
 

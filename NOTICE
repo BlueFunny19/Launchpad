@@ -1,11 +1,11 @@
 Launchpad, Copyright (c) 2026 Sinytra
 Modified for NeoForge 26.3 by BlueFunny and OpenAI Codex on 2026-12-29 and 2026-12-30.
 The modified version retains the GPL-3.0-only license with the Classpath exception 2.0 (see LICENSE).
-Source: https://github.com/BlueFunny19/Launchpad/tree/neoforge/26.3
+Source: https://github.com/XiaoNetwork-Astral/Launchpad/tree/neoforge/26.3
 
 The full distribution includes Forgified Fabric Loader, Sinytra's port of Fabric Loader
 (Copyright 2016 FabricMC), with the Fabric Loader 0.20.1 backport for NeoForge 26.3.
-Source: https://github.com/BlueFunny19/ForgifiedFabricLoader/tree/neoforge/26.3
+Source: https://github.com/XiaoNetwork-Astral/ForgifiedFabricLoader/tree/neoforge/26.3
 Forgified Fabric Loader is distributed under the Apache License 2.0
 (META-INF/licenses/ForgifiedFabricLoader.txt).
 
