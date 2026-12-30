@@ -1,7 +1,5 @@
 license="${mod_license}"
 
-issueTrackerURL="https://github.com/XiaoNetwork-Astral/Launchpad/issues"
-
 [[mods]]
 
 modId="${mod_id}"
