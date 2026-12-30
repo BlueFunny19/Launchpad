@@ -12,6 +12,7 @@ import net.fabricmc.loader.api.metadata.ContactInformation;
 import net.fabricmc.loader.api.metadata.ModDependency;
 import net.fabricmc.loader.api.metadata.ModDependency.Kind;
 import net.fabricmc.loader.api.metadata.Person;
+import net.fabricmc.loader.impl.launch.FabricMixinBootstrap;
 import net.fabricmc.loader.impl.metadata.LoaderModMetadata;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.moddiscovery.ModFile;
@@ -27,6 +28,7 @@ import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException
 import org.apache.maven.artifact.versioning.VersionRange;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
+import org.spongepowered.asm.mixin.FabricUtil;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -135,14 +137,22 @@ public final class MetadataConverter {
             }
         }
 
-        List<Config> mixins = metadata.getMixinConfigs(distToEnv(dist)).stream()
-            .map(str -> {
+        Collection<String> mixinConfigs = metadata.getMixinConfigs(distToEnv(dist));
+        if (!mixinConfigs.isEmpty()) {
+            int compatibility = FabricMixinBootstrap.getMixinCompat(metadata);
+            // FML 12 defaults to 0.17.1 and rejects requests below that floor.
+            String behavior = compatibility > FabricUtil.COMPATIBILITY_0_17_1
+                ? compatibility / 1_000_000 + "." + compatibility / 1_000 % 1_000 + "." + compatibility % 1_000
+                : null;
+            List<Config> mixins = new ArrayList<>(mixinConfigs.size());
+            for (String mixin : mixinConfigs) {
                 Config mixinConfig = modConfig.createSubConfig();
-                mixinConfig.add("config", str);
-                return mixinConfig;
-            })
-            .toList();
-        if (!mixins.isEmpty()) {
+                mixinConfig.add("config", mixin);
+                if (behavior != null) {
+                    mixinConfig.add("behaviorVersion", behavior);
+                }
+                mixins.add(mixinConfig);
+            }
             config.add("mixins", mixins);
         }
 

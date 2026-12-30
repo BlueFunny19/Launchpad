@@ -86,6 +86,26 @@ class FabricModJsonFileReaderTest {
     }
 
     @ParameterizedTest
+    @CsvSource({
+        ">=0.18,",
+        ">=0.19.5, 0.17.4",
+        ">=0.20, 0.17.5"
+    })
+    void testMixinBehaviorUsesTheDeclaredMinimum(String requirement, @Nullable String expected, @TempDir Path root)
+        throws IOException {
+        Path jar = generatedJar(root, null, false, """
+            "mixins": ["loom-generated.mixins.json"],
+            "depends": { "fabricloader": "%s" },
+            """.formatted(requirement));
+
+        try (JarContents contents = JarContents.ofPath(jar)) {
+            ModFile mod = (ModFile) reader.read(contents, ATTRIBUTES);
+            var version = mod.getMixinConfigs().getFirst().behaviorVersion();
+            assertEquals(expected, version == null ? null : version.toString());
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {
         "\"accessWidener\": \"loom-generated.classtweaker\",",
         "\"mixins\": [{ \"config\": \"client.mixins.json\", \"environment\": \"client\" }],",

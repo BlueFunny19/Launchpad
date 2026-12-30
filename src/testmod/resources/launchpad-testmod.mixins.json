@@ -4,6 +4,7 @@
   "package": "org.sinytra.launchpad.testmod.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "NestedSelectorMixin",
     "RecipeBookTypeMixin"
   ],
   "injectors": {

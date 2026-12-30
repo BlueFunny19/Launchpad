@@ -37,6 +37,8 @@ import org.sinytra.launchpad.testmod.fluid.HoneyFluid;
 import org.sinytra.launchpad.testmod.tooltip.TestComponent;
 import org.slf4j.Logger;
 
+import java.util.function.IntSupplier;
+
 public class CommonMain implements ModInitializer {
     public static final String MODID = "launchpad_testmod";
 
@@ -62,6 +64,11 @@ public class CommonMain implements ModInitializer {
 
     public static boolean isInitialized() {
         return initialized;
+    }
+
+    public static int nestedSelectorResult() {
+        IntSupplier value = () -> 1;
+        return value.getAsInt() + 1;
     }
 
     @Override

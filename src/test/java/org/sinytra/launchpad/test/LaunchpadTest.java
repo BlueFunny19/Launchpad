@@ -60,6 +60,12 @@ public class LaunchpadTest {
     }
 
     @Test
+    void testNestedSelectorTargetsOnlyTheLambda() {
+        // An ignored selector would cancel the outer method and return 41 instead.
+        assertEquals(42, CommonMain.nestedSelectorResult());
+    }
+
+    @Test
     void testRegisteredItem(MinecraftServer server) {
         Item item = BuiltInRegistries.ITEM.getValue(CommonMain.WALRUS_KEY);
         assertNotNull(item, "Expected item to be registered");
