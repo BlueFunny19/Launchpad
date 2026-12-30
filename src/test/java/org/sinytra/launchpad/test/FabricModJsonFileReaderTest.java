@@ -6,9 +6,11 @@
 package org.sinytra.launchpad.test;
 
 import net.fabricmc.loader.impl.metadata.LoaderModMetadata;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.jarcontents.JarContents;
 import net.neoforged.fml.loading.moddiscovery.ModFile;
 import net.neoforged.fml.loading.moddiscovery.ModFileParser.MixinConfig;
+import net.neoforged.neoforgespi.locating.ForgeFeature;
 import net.neoforged.neoforgespi.locating.IModFile;
 import net.neoforged.neoforgespi.locating.ModFileDiscoveryAttributes;
 import org.jetbrains.annotations.Nullable;
@@ -57,6 +59,29 @@ class FabricModJsonFileReaderTest {
             assertTrue(metadata instanceof LoaderModMetadata, "Expected Fabric loader metadata, got " + metadata);
             var entrypoints = ((LoaderModMetadata) metadata).getEntrypoints("main");
             assertEquals(MAIN_ENTRYPOINT, entrypoints.getFirst().getValue());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        ">=0.18, true",
+        ">=0.20.1, true",
+        ">=0.20.2, false"
+    })
+    void testDeclaredFabricLoaderMinimumAgainstRuntime(String requirement, boolean supported, @TempDir Path root)
+        throws IOException {
+        Path jar = generatedJar(root, null, false, """
+            "entrypoints": { "main": ["%s"] },
+            "depends": { "fabricloader": "%s" },
+            """.formatted(MAIN_ENTRYPOINT, requirement));
+
+        try (JarContents contents = JarContents.ofPath(jar)) {
+            IModFile mod = reader.read(contents, ATTRIBUTES);
+            assertNotNull(mod);
+            ForgeFeature.Bound bound = mod.getModInfos().getFirst().getForgeFeatures().stream()
+                .filter(feature -> feature.featureName().equals("fabricLoader"))
+                .findFirst().orElseThrow();
+            assertEquals(supported, ForgeFeature.testFeature(Dist.DEDICATED_SERVER, bound));
         }
     }
 

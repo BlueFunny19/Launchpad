@@ -21,11 +21,20 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Checkout Forgified Fabric Loader
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: BlueFunny19/ForgifiedFabricLoader
+          ref: 4bebefac25d98d2c225c503302b2c8009bcae504
+          path: ffloader
+          fetch-depth: 0
+          persist-credentials: false
+
       - name: Checkout Forgified Fabric API
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: BlueFunny19/ForgifiedFabricAPI
-          ref: f7684d516565522739fccf44cde4138d5154e5bb
+          ref: dc0ac6270edcdeccdfda7ffc99a1416016592142
           path: ffapi
           fetch-depth: 0
           persist-credentials: false
@@ -43,6 +52,10 @@ jobs:
         uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92 # v6.2.0
         with:
           cache-read-only: true
+
+      - name: Build and stage Forgified Fabric Loader
+        working-directory: ffloader
+        run: ./gradlew "-Dmaven.repo.local=$RUNNER_TEMP/launchpad-maven" build publishToMavenLocal --stacktrace
 
       - name: Build and stage Forgified Fabric API
         working-directory: ffapi

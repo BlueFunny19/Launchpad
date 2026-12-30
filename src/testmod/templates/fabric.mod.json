@@ -20,7 +20,7 @@
   ],
   "depends": {
     "java": ">=25",
-    "fabricloader": ">=0.18",
+    "fabricloader": ">=0.20",
     "fabric-api": "*"
   },
   "mixins": [

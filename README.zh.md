@@ -7,14 +7,14 @@
 [English](README.md)
 
 Launchpad 让模组作者可以按照 Fabric 的惯例为 NeoForge 开发。本分支适用于 **Minecraft 26.3**、
-**NeoForge 26.3.0.119 或更高的 26.3 版本**和 **Java 25**，保留 `1.11.0+26.3` 基础版本号，
-未发布到公共 Maven 仓库。
+**NeoForge 26.3.0.119 或更高的 26.3 版本**和 **Java 25**。`1.11.1+26.3` 版本未发布到公共 Maven 仓库。
 
 ## 使用
 
-把 `launchpad-1.11.0+26.3-full.jar` 放进 NeoForge 实例的 `mods` 文件夹。如果模组需要 Fabric API，请使用配套的
-[Forgified Fabric API](https://github.com/BlueFunny19/ForgifiedFabricAPI/tree/neoforge/26.3)。不要把供编译使用的
-Launchpad JAR 放进 `mods`，也不要另外安装 Fabric Loader：完整 JAR 已包含 Forgified Fabric Loader 的实现。
+把 `launchpad-1.11.1+26.3-full.jar` 放进 NeoForge 实例的 `mods` 文件夹。如果模组需要 Fabric API，请使用配套的
+[Forgified Fabric API `0.163.0+26.3+5.0.0-bf.2`](https://github.com/BlueFunny19/ForgifiedFabricAPI/tree/neoforge/26.3)。
+不要把供编译使用的 Launchpad JAR 放进 `mods`，也不要另外安装 Fabric Loader：完整 JAR 已包含回移
+Fabric Loader 0.20.1 的 [Forgified Fabric Loader](https://github.com/BlueFunny19/ForgifiedFabricLoader/tree/neoforge/26.3)。
 
 Launchpad 只加载作者主动声明兼容的 Fabric 模组。它读取 `fabric.mod.json`、运行 Fabric 入口点，并支持
 Class Tweaker（包括 Access Widener）和内嵌 JAR 依赖。它不会重写模组代码或修复不兼容的 Mixin；如需通用
@@ -26,16 +26,17 @@ Fabric 模组兼容性，请使用 [Connector](https://github.com/BlueFunny19/Co
 
 ```kotlin
 repositories {
-    mavenLocal {
-        content { includeGroup("org.sinytra.launchpad") }
-    }
-    maven("https://maven.sinytra.org") {
-        content { includeGroup("org.sinytra") }
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter {
+            includeGroup("org.sinytra.launchpad")
+            includeModule("org.sinytra", "forgified-fabric-loader")
+        }
     }
 }
 
 dependencies {
-    implementation("org.sinytra.launchpad:launchpad:1.11.0+26.3")
+    implementation("org.sinytra.launchpad:launchpad:1.11.1+26.3")
 }
 ```
 
@@ -67,7 +68,7 @@ Launchpad 会把模组 ID 和依赖 ID 中的连字符改为下划线，同时�
 [[dependencies.your_mod_id]]
 modId = "launchpad"
 type = "required"
-versionRange = "[1.11.0+26.3]"
+versionRange = "[1.11.1+26.3]"
 ordering = "NONE"
 side = "BOTH"
 ```
@@ -77,20 +78,24 @@ side = "BOTH"
 
 ## 构建与测试
 
-使用 JDK 25 和全新的独立 Maven 暂存目录。将 [BlueFunny19/ForgifiedFabricAPI](https://github.com/BlueFunny19/ForgifiedFabricAPI)
-的 `neoforge/26.3` 分支检出到 Launchpad 的同级目录，命名为 `ForgifiedFabricAPI`。在 Launchpad 目录下用 Bash 执行。
+使用 JDK 25 和全新的独立 Maven 暂存目录。将
+[BlueFunny19/ForgifiedFabricLoader](https://github.com/BlueFunny19/ForgifiedFabricLoader) 和
+[BlueFunny19/ForgifiedFabricAPI](https://github.com/BlueFunny19/ForgifiedFabricAPI) 的 `neoforge/26.3` 分支
+检出到 Launchpad 的同级目录，分别命名为 `ForgifiedFabricLoader` 和 `ForgifiedFabricAPI`。在 Launchpad 目录下用 Bash 执行。
 在 Windows 上，请用 Git Bash，不要用 PowerShell 或命令提示符：
 
 ```bash
 staging_repo="$PWD/.gradle/staging-maven"
 if [[ $OSTYPE == msys* ]]; then staging_repo="$(pwd -W)/.gradle/staging-maven"; fi
+(cd ../ForgifiedFabricLoader && ./gradlew "-Dmaven.repo.local=$staging_repo" build publishToMavenLocal)
 (cd ../ForgifiedFabricAPI && ./gradlew "-Dmaven.repo.local=$staging_repo" build publishToMavenLocal)
 ./gradlew "-Dmaven.repo.local=$staging_repo" build publishToMavenLocal
 ```
 
-若暂存目录已包含其他构建的产物，请改用新路径。Launchpad 测试在无图形界面的 NeoForge 测试服务器中运行；
-`org.sinytra.forgified-fabric-api:forgified-fabric-api:0.163.0+26.3+5.0.0-bf.1` 及其模块仅从 Maven Local 解析。
-完整 JAR 位于 `build/libs/`。
+若暂存目录已包含其他构建的产物，请改用新路径。Launchpad 仅从暂存仓库解析
+`org.sinytra:forgified-fabric-loader:2.5.91-bf.1+0.20.1+26.3`、
+`org.sinytra.forgified-fabric-api:forgified-fabric-api:0.163.0+26.3+5.0.0-bf.2` 及其模块。
+测试在无图形界面的 NeoForge 测试服务器中运行，完整 JAR 位于 `build/libs/`。
 
 ## 归属与许可
 

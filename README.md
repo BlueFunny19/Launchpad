@@ -8,15 +8,16 @@
 [简体中文](README.zh.md)
 
 Launchpad lets mod authors develop for NeoForge using Fabric conventions. This fork targets **Minecraft 26.3**,
-**NeoForge 26.3.0.119 or later on 26.3**, and **Java 25**. It retains the `1.11.0+26.3` base version and is not
-published to a public Maven repository.
+**NeoForge 26.3.0.119 or later on 26.3**, and **Java 25**. Version `1.11.1+26.3` is not published to a public
+Maven repository.
 
 ## Use
 
-Install `launchpad-1.11.0+26.3-full.jar` in the NeoForge `mods` folder. Use the matching
-[Forgified Fabric API](https://github.com/BlueFunny19/ForgifiedFabricAPI/tree/neoforge/26.3) if your mods need it.
-Do not install the thin Launchpad JAR or add a separate Fabric Loader: the full JAR already contains the
-Forgified Fabric Loader implementation.
+Install `launchpad-1.11.1+26.3-full.jar` in the NeoForge `mods` folder. Use
+[Forgified Fabric API `0.163.0+26.3+5.0.0-bf.2`](https://github.com/BlueFunny19/ForgifiedFabricAPI/tree/neoforge/26.3)
+if your mods need it. Do not install the thin Launchpad JAR or add a separate Fabric Loader: the full JAR
+already contains [Forgified Fabric Loader](https://github.com/BlueFunny19/ForgifiedFabricLoader/tree/neoforge/26.3)
+with the Fabric Loader 0.20.1 backport.
 
 Launchpad only loads Fabric mods whose authors explicitly opt in. It reads `fabric.mod.json`, runs Fabric
 entrypoints, and supports Class Tweakers (including Access Wideners) and nested JAR dependencies. It does not
@@ -29,16 +30,17 @@ Add the following to `build.gradle.kts`:
 
 ```kotlin
 repositories {
-    mavenLocal {
-        content { includeGroup("org.sinytra.launchpad") }
-    }
-    maven("https://maven.sinytra.org") {
-        content { includeGroup("org.sinytra") }
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter {
+            includeGroup("org.sinytra.launchpad")
+            includeModule("org.sinytra", "forgified-fabric-loader")
+        }
     }
 }
 
 dependencies {
-    implementation("org.sinytra.launchpad:launchpad:1.11.0+26.3")
+    implementation("org.sinytra.launchpad:launchpad:1.11.1+26.3")
 }
 ```
 
@@ -72,7 +74,7 @@ and replace `your_mod_id` with that mod's ID:
 [[dependencies.your_mod_id]]
 modId = "launchpad"
 type = "required"
-versionRange = "[1.11.0+26.3]"
+versionRange = "[1.11.1+26.3]"
 ordering = "NONE"
 side = "BOTH"
 ```
@@ -82,21 +84,24 @@ Mixins, and entrypoints on both loaders if you distribute it for both.
 
 ## Build and test
 
-Use JDK 25 and a fresh, dedicated Maven staging directory. Check out the `neoforge/26.3` branch of
+Use JDK 25 and a fresh, dedicated Maven staging directory. Check out the `neoforge/26.3` branches of
+[BlueFunny19/ForgifiedFabricLoader](https://github.com/BlueFunny19/ForgifiedFabricLoader) and
 [BlueFunny19/ForgifiedFabricAPI](https://github.com/BlueFunny19/ForgifiedFabricAPI) next to Launchpad as
-`ForgifiedFabricAPI`. From Launchpad, run the following in Bash (Git Bash on Windows, not PowerShell or
-Command Prompt):
+`ForgifiedFabricLoader` and `ForgifiedFabricAPI`, respectively. From Launchpad, run the following in Bash
+(Git Bash on Windows, not PowerShell or Command Prompt):
 
 ```bash
 staging_repo="$PWD/.gradle/staging-maven"
 if [[ $OSTYPE == msys* ]]; then staging_repo="$(pwd -W)/.gradle/staging-maven"; fi
+(cd ../ForgifiedFabricLoader && ./gradlew "-Dmaven.repo.local=$staging_repo" build publishToMavenLocal)
 (cd ../ForgifiedFabricAPI && ./gradlew "-Dmaven.repo.local=$staging_repo" build publishToMavenLocal)
 ./gradlew "-Dmaven.repo.local=$staging_repo" build publishToMavenLocal
 ```
 
-If that staging directory has artifacts from another build, choose a new path. Launchpad's tests resolve
-`org.sinytra.forgified-fabric-api:forgified-fabric-api:0.163.0+26.3+5.0.0-bf.1` and its modules only from Maven
-Local and exercise a headless NeoForge test server. The full JAR is written to `build/libs/`.
+If that staging directory has artifacts from another build, choose a new path. Launchpad resolves
+`org.sinytra:forgified-fabric-loader:2.5.91-bf.1+0.20.1+26.3`,
+`org.sinytra.forgified-fabric-api:forgified-fabric-api:0.163.0+26.3+5.0.0-bf.2`, and its modules only from
+the staging repository. The tests exercise a headless NeoForge test server. The full JAR is written to `build/libs/`.
 
 ## Credits and license
 

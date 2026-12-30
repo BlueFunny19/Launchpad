@@ -8,8 +8,8 @@ licenser = { id = "net.neoforged.licenser", version = "0.7.5" }
 spotless = { id = "com.diffplug.spotless", version = "8.1.0" }
 
 [libraries]
-forgified-fabric-api = { group = "org.sinytra.forgified-fabric-api", name = "forgified-fabric-api", version = { strictly = "0.163.0+26.3+5.0.0-bf.1" } }
-forgified-fabric-loader = { group = "org.sinytra", name = "forgified-fabric-loader", version = "2.5.90+0.19.5+26.1.2" }
+forgified-fabric-api = { group = "org.sinytra.forgified-fabric-api", name = "forgified-fabric-api", version = { strictly = "0.163.0+26.3+5.0.0-bf.2" } }
+forgified-fabric-loader = { group = "org.sinytra", name = "forgified-fabric-loader", version = "2.5.91-bf.1+0.20.1+26.3" }
 clazz-tweaker = { group = "net.fabricmc", name = "class-tweaker", version = "0.3.0" }
 
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version = "5.7.1" }

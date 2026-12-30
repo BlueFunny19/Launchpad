@@ -98,18 +98,16 @@ spotless {
 repositories {
     mavenCentral()
     maven {
-        name = "Sinytra"
-        url = uri("https://maven.sinytra.org")
-        content { includeGroupAndSubgroups("org.sinytra") }
-    }
-    maven {
         name = "FabricMC"
         url = uri("https://maven.fabricmc.net")
         content { includeGroupAndSubgroups("net.fabricmc") }
     }
     exclusiveContent {
         forRepository { mavenLocal() }
-        filter { includeGroupAndSubgroups("org.sinytra.forgified-fabric-api") }
+        filter {
+            includeModule("org.sinytra", "forgified-fabric-loader")
+            includeGroupAndSubgroups("org.sinytra.forgified-fabric-api")
+        }
     }
 }
 
